@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: stg_sessions
+    description: "Sesiones web limpiadas y estandarizadas"
+    columns:
+      - name: website_session_id
+        description: "ID único de la sesión"
+        tests:
+          - unique
+          - not_null
+      - name: utm_source
+        description: "Fuente de tráfico (nunca null, default 'direct')"
+        tests:
+          - not_null
+      - name: device_type
+        description: "Tipo de dispositivo"
+        tests:
+          - accepted_values:
+              values: ['mobile', 'desktop']
+      - {name: created_at, description: "Fecha y hora de creación de la sesión."}
+      - {name: user_id, description: "Identificador del usuario asociado."}
+      - {name: is_repeat_session, description: "Indica si la sesión es recurrente."}
+      - {name: utm_campaign, description: "Campaña UTM; se usa none cuando falta."}
+      - {name: utm_content, description: "Contenido asociado a la campaña."}
+      - {name: http_referer, description: "Referencia HTTP de la sesión."}
+      - {name: session_date, description: "Fecha de sesión truncada al día."}
+      - {name: session_week, description: "Fecha de sesión truncada a la semana."}
+      - {name: session_month, description: "Fecha de sesión truncada al mes."}
+      - {name: session_year, description: "Año de creación de la sesión."}
+
+  - name: stg_orders
+    description: "Órdenes limpiadas con margen calculado"
+    columns:
+      - name: order_id
+        description: "Identificador de la orden."
+        tests:
+          - unique
+          - not_null
+      - name: price_usd
+        description: "Importe de la orden en dólares."
+        tests:
+          - not_null
+      - name: margin_usd
+        description: "Margen = price_usd - cogs_usd"
+      - {name: created_at, description: "Fecha y hora de creación de la orden."}
+      - {name: website_session_id, description: "Identificador de la sesión asociada."}
+      - {name: user_id, description: "Identificador del usuario de la orden."}
+      - {name: primary_product_id, description: "Identificador del producto principal."}
+      - {name: items_purchased, description: "Cantidad de ítems de la orden."}
+      - {name: cogs_usd, description: "Costo de bienes vendidos en dólares."}
+      - {name: order_date, description: "Fecha de orden truncada al día."}
+      - {name: order_week, description: "Fecha de orden truncada a la semana."}
+      - {name: order_month, description: "Fecha de orden truncada al mes."}
+      - {name: order_year, description: "Año de creación de la orden."}
+
+  - name: stg_order_items
+    description: "Items de órdenes con nombre de producto"
+    columns:
+      - name: order_item_id
+        description: "Identificador del ítem de la orden."
+        tests:
+          - unique
+          - not_null
+      - {name: created_at, description: "Fecha y hora de creación del ítem."}
+      - {name: order_id, description: "Identificador de la orden asociada."}
+      - {name: product_id, description: "Identificador del producto asociado."}
+      - {name: product_name, description: "Nombre obtenido del catálogo de productos."}
+      - {name: is_primary_item, description: "Indica si el ítem es el principal."}
+      - {name: price_usd, description: "Precio del ítem en dólares."}
+      - {name: cogs_usd, description: "Costo del ítem en dólares."}
+      - {name: margin_usd, description: "Diferencia entre precio y costo del ítem."}
+
+  - name: stg_pageviews
+    description: "Pageviews limpiados"
+    columns:
+      - name: website_pageview_id
+        description: "Identificador de la visualización de página."
+        tests:
+          - unique
+          - not_null
+      - {name: created_at, description: "Fecha y hora de visualización."}
+      - {name: website_session_id, description: "Identificador de la sesión asociada."}
+      - {name: pageview_url, description: "Ruta o URL de la página visitada."}
+      - {name: pageview_date, description: "Fecha de visualización truncada al día."}
+
+  - name: stg_refunds
+    description: "Reembolsos procesados"
+    columns:
+      - name: order_item_refund_id
+        description: "Identificador del reembolso del ítem."
+        tests:
+          - unique
+          - not_null
+      - {name: created_at, description: "Fecha y hora del reembolso."}
+      - {name: order_item_id, description: "Identificador del ítem reembolsado."}
+      - {name: order_id, description: "Identificador de la orden relacionada."}
+      - {name: refund_amount_usd, description: "Importe reembolsado en dólares."}
+      - {name: refund_date, description: "Fecha del reembolso truncada al día."}

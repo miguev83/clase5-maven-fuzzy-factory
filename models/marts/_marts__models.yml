@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: fct_daily_sales
+    description: "Métricas diarias: parte de los días con sesiones y une órdenes y reembolsos por fecha de calendario."
+    columns:
+      - name: date
+        description: "Día de las sesiones que sirve de base al agregado."
+        tests:
+          - unique
+          - not_null
+      - name: conversion_rate
+        description: "Órdenes del día divididas por sesiones del mismo día, multiplicado por 100; no es una conversión por cohorte."
+      - {name: total_sessions, description: "Cantidad de sesiones en el día."}
+      - {name: total_orders, description: "Cantidad de órdenes creadas en el día."}
+      - {name: items_sold, description: "Suma de ítems comprados en las órdenes del día."}
+      - {name: revenue, description: "Suma de importes de las órdenes del día."}
+      - {name: cogs, description: "Suma del costo de las órdenes del día."}
+      - {name: margin, description: "Suma de la diferencia entre importe y costo."}
+      - {name: total_refunds, description: "Cantidad de reembolsos registrados en la fecha."}
+      - {name: refund_amount, description: "Suma del monto reembolsado en la fecha."}
+      - {name: net_revenue, description: "Ingresos del día menos reembolsos registrados en la misma fecha."}
+
+  - name: fct_channel_performance
+    description: "Sesiones, órdenes y métricas por mes de sesión, fuente, campaña y dispositivo."
+    columns:
+      - name: session_month
+        description: "Mes de la sesión."
+        tests:
+          - not_null
+      - name: conversion_rate
+        description: "Órdenes distintas asociadas a las sesiones, divididas por sesiones distintas, multiplicado por 100."
+      - {name: utm_source, description: "Fuente de tráfico de la sesión."}
+      - {name: utm_campaign, description: "Campaña de tráfico de la sesión."}
+      - {name: device_type, description: "Tipo de dispositivo de la sesión."}
+      - {name: sessions, description: "Número de sesiones distintas."}
+      - {name: orders, description: "Número de órdenes distintas asociadas a las sesiones."}
+      - {name: revenue, description: "Suma de importes de órdenes asociadas."}
+      - {name: margin, description: "Suma de márgenes de órdenes asociadas."}
+      - {name: revenue_per_session, description: "Ingresos divididos por sesiones distintas."}
+      - {name: avg_order_value, description: "Ingresos divididos por órdenes distintas."}
+
+  - name: fct_product_performance
+    description: "Métricas por producto y nombre de producto, incluyendo ítems vendidos y reembolsos."
+    columns:
+      - name: product_id
+        description: "Identificador del producto."
+        tests:
+          - not_null
+      - {name: product_name, description: "Nombre del producto."}
+      - {name: units_sold, description: "Número de filas de ítems de ese producto."}
+      - {name: orders_with_product, description: "Número de órdenes distintas que contienen el producto."}
+      - {name: times_as_primary, description: "Ítems identificados como producto principal."}
+      - {name: times_as_cross_sell, description: "Ítems identificados como venta cruzada."}
+      - {name: revenue, description: "Suma del precio de los ítems."}
+      - {name: cogs, description: "Suma del costo de los ítems."}
+      - {name: margin, description: "Suma del margen de los ítems."}
+      - {name: margin_pct, description: "Margen dividido por ingresos, multiplicado por 100."}
+      - {name: refund_count, description: "Número de reembolsos asociados al producto."}
+      - {name: refund_amount, description: "Monto total reembolsado asociado al producto."}
+      - {name: refund_rate, description: "Reembolsos divididos por ítems vendidos, multiplicado por 100."}
+
+  - name: obt_orders_enriched
+    description: "Tabla amplia por orden con contexto de sesión, producto principal, ítems y reembolsos; el grano depende de la unicidad de las relaciones."
+    columns:
+      - name: order_id
+        description: "Identificador de la orden."
+        tests:
+          - unique
+          - not_null
+      - {name: created_at, description: "Fecha y hora de creación de la orden."}
+      - {name: order_date, description: "Fecha de la orden truncada al día."}
+      - {name: order_week, description: "Fecha de la orden truncada a la semana."}
+      - {name: order_month, description: "Fecha de la orden truncada al mes."}
+      - {name: order_year, description: "Año de creación de la orden."}
+      - {name: user_id, description: "Identificador del usuario de la orden."}
+      - {name: items_purchased, description: "Cantidad de ítems indicada en la orden."}
+      - {name: price_usd, description: "Importe de la orden en dólares."}
+      - {name: cogs_usd, description: "Costo de bienes vendidos en dólares."}
+      - {name: margin_usd, description: "Importe menos costo de la orden."}
+      - {name: website_session_id, description: "Identificador de la sesión encontrada; puede ser nulo."}
+      - {name: utm_source, description: "Fuente de tráfico de la sesión."}
+      - {name: utm_campaign, description: "Campaña de la sesión."}
+      - {name: utm_content, description: "Contenido de la campaña."}
+      - {name: device_type, description: "Tipo de dispositivo de la sesión."}
+      - {name: http_referer, description: "Referencia HTTP de la sesión."}
+      - {name: is_repeat_session, description: "Indica si la sesión encontrada es recurrente."}
+      - {name: primary_product_id, description: "Identificador del producto principal."}
+      - {name: primary_product_name, description: "Nombre del producto principal."}
+      - {name: item_count, description: "Cantidad de ítems agregados de la orden; cero si no existen."}
+      - {name: cross_sell_count, description: "Cantidad de ítems no principales; cero si no existen."}
+      - {name: has_cross_sell, description: "Indicador de venta cruzada; puede ser nulo sin ítems agregados."}
+      - {name: refund_count, description: "Cantidad de reembolsos asociados; cero si no existen."}
+      - {name: refund_amount, description: "Monto de reembolsos asociados; cero si no existen."}
+      - {name: has_refund, description: "Indicador de reembolso; puede ser nulo sin reembolsos agregados."}
+      - {name: net_revenue, description: "Importe de orden menos sus reembolsos asociados."}
+      - {name: order_tier, description: "Categoría High Value, Medium Value o Low Value por importe."}
+      - {name: channel_group, description: "Agrupación del canal derivada de utm_source."}

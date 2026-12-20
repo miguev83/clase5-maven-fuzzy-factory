@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: int_orders_sessions
+    description: >-
+      Une órdenes y sesiones mediante LEFT JOIN para conservar órdenes sin sesión.
+      El grano esperado es una fila por orden si el identificador de sesión es único.
+    columns:
+      - {name: order_id, description: "Identificador de la orden."}
+      - {name: created_at, description: "Fecha y hora de creación de la orden."}
+      - {name: website_session_id, description: "Identificador de sesión informado en la orden."}
+      - {name: matched_session_id, description: "Identificador de sesión encontrada; puede ser nulo."}
+      - {name: user_id, description: "Identificador del usuario de la orden."}
+      - {name: primary_product_id, description: "Identificador del producto principal."}
+      - {name: items_purchased, description: "Cantidad de ítems de la orden."}
+      - {name: price_usd, description: "Importe de la orden en dólares."}
+      - {name: cogs_usd, description: "Costo de bienes vendidos en dólares."}
+      - {name: margin_usd, description: "Diferencia entre importe y costo."}
+      - {name: order_date, description: "Fecha de la orden truncada al día."}
+      - {name: order_week, description: "Fecha de la orden truncada a la semana."}
+      - {name: order_month, description: "Fecha de la orden truncada al mes."}
+      - {name: order_year, description: "Año de la orden."}
+      - {name: utm_source, description: "Fuente de tráfico de la sesión relacionada."}
+      - {name: utm_campaign, description: "Campaña de la sesión relacionada."}
+      - {name: utm_content, description: "Contenido UTM de la sesión."}
+      - {name: device_type, description: "Tipo de dispositivo de la sesión."}
+      - {name: http_referer, description: "Referencia HTTP de la sesión."}
+      - {name: is_repeat_session, description: "Indica si la sesión es recurrente."}
