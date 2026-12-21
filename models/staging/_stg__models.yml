@@ -17,7 +17,8 @@ models:
         description: "Tipo de dispositivo"
         tests:
           - accepted_values:
-              values: ['mobile', 'desktop']
+              arguments:
+                values: ['mobile', 'desktop']
       - {name: created_at, description: "Fecha y hora de creación de la sesión."}
       - {name: user_id, description: "Identificador del usuario asociado."}
       - {name: is_repeat_session, description: "Indica si la sesión es recurrente."}
@@ -41,14 +42,27 @@ models:
         description: "Importe de la orden en dólares."
         tests:
           - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
       - name: margin_usd
         description: "Margen = price_usd - cogs_usd"
       - {name: created_at, description: "Fecha y hora de creación de la orden."}
       - {name: website_session_id, description: "Identificador de la sesión asociada."}
       - {name: user_id, description: "Identificador del usuario de la orden."}
       - {name: primary_product_id, description: "Identificador del producto principal."}
-      - {name: items_purchased, description: "Cantidad de ítems de la orden."}
-      - {name: cogs_usd, description: "Costo de bienes vendidos en dólares."}
+      - name: items_purchased
+        description: "Cantidad de ítems de la orden."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 1
+      - name: cogs_usd
+        description: "Costo de bienes vendidos en dólares."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
       - {name: order_date, description: "Fecha de orden truncada al día."}
       - {name: order_week, description: "Fecha de orden truncada a la semana."}
       - {name: order_month, description: "Fecha de orden truncada al mes."}
