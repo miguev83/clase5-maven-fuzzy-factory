@@ -31,6 +31,19 @@ Olist contiene datos históricos, principalmente de 2016 a 2018. Sus resultados 
 
 CSV Olist → MySQL → Airbyte → MotherDuck → dbt staging → dbt marts → Metabase. Prefect coordina la ejecución de Airbyte y después dbt.
 
+## 2.1 Preparación y puesta en funcionamiento del entorno
+
+El trabajo se realizó en Windows con servicios locales y componentes en la nube. Docker se utilizó para ejecutar el MySQL de Olist en un contenedor y para el entorno de las aplicaciones locales. El contenedor de MySQL conservaba los datos mediante un volumen, de modo que la persistencia no dependiera únicamente de la vida del contenedor. Se preparó una base separada para esta práctica y se cargaron los CSV seleccionados.
+
+Airbyte se utilizó como servicio local para crear y ejecutar la conexión entre MySQL y MotherDuck. El código auxiliar del flujo contempla el acceso a Airbyte mediante su API local y, en este entorno, una configuración local de Kubernetes a través de WSL. La evidencia muestra que la conexión y la sincronización funcionaron; no documenta todos los pasos de instalación inicial de Docker, WSL o Airbyte.
+
+dbt se ejecutó como herramienta de línea de comandos desde un entorno Python del equipo, usando el proyecto `dbt_olist` y un perfil de conexión a MotherDuck. No es un servidor que deba permanecer levantado para que existan las tablas: se ejecuta para construir, probar o documentar los modelos. El token y otras credenciales se suministran mediante configuración del entorno y no se incluyen en este informe.
+
+Prefect se utilizó con una interfaz local para observar las ejecuciones. El script del proyecto carga variables desde un archivo de configuración local, verifica que estén disponibles los recursos necesarios y coordina las tareas de Airbyte y dbt. Metabase, por su parte, se conectó a la base analítica y permitió construir y guardar las preguntas y el dashboard.
+
+La secuencia práctica fue: disponer de Docker y los servicios locales; preparar y poblar MySQL; conectar Airbyte con MySQL y MotherDuck; ejecutar y verificar la carga; configurar y ejecutar dbt; ejecutar el flujo Prefect; y crear las visualizaciones y filtros en Metabase. Las capturas disponibles comprueban partes de esa secuencia; no demuestran que las aplicaciones se inicien automáticamente con Windows ni que se haya reproducido la instalación completa en otra máquina.
+
+
 ## 3. Carga inicial en MySQL
 
 Se preparó MySQL 8.4 en un contenedor Docker aislado, con la base `olist_clase7` y una cuenta de lectura para la integración. Se seleccionaron seis archivos del conjunto y se importaron en tablas. La configuración utilizada en el equipo exponía MySQL localmente por el puerto 3307; es un dato de instalación local.
@@ -161,6 +174,17 @@ La prueba acredita que ambos filtros afectaron a la tarjeta regional. Las captur
 Para revisar la entrega no se necesita acceder al equipo del estudiante: el repositorio incluye código, capturas y el [informe final](Informe_IEEE_Clase_7_Olist.pdf). Las interfaces localhost de Metabase, Prefect y dbt Docs funcionaban en el equipo local y no constituyen enlaces accesibles desde otra computadora.
 
 Para reproducir la solución en otro ambiente deben obtenerse los CSV de Olist, crear la base MySQL, configurar y ejecutar Airbyte hacia una cuenta autorizada de MotherDuck, adaptar el perfil dbt y las rutas y variables del flujo, ejecutar las pruebas y conectar Metabase. La configuración depende de las versiones y credenciales del entorno. La reproducción independiente no fue verificada como parte de estas capturas.
+
+## 9.1 Componentes necesarios para una nueva ejecución
+
+1. Tener operativos Docker y los servicios locales utilizados, incluida la instancia MySQL con sus datos. Verificar el estado de los servicios antes de ejecutar el flujo.
+2. Comprobar que la conexión de Airbyte apunte al origen y destino autorizados. Una sincronización Full Refresh | Overwrite vuelve a cargar los flujos seleccionados.
+3. Configurar el acceso a MotherDuck, el perfil del proyecto dbt y las variables necesarias. Las rutas locales del ejecutable dbt y de WSL incluidas en el código auxiliar deben adaptarse si cambia el equipo.
+4. Ejecutar el flujo de Prefect solo cuando los servicios estén disponibles. El flujo espera la finalización exitosa de Airbyte antes de ejecutar `dbt build`.
+5. Revisar el estado de ambas tareas, los resultados de dbt y las tarjetas y filtros de Metabase. Una ejecución futura debe verificarse de nuevo; las capturas corresponden a la ejecución realizada durante el trabajo.
+
+Estas indicaciones describen dependencias y orden de trabajo. No constituyen una instalación automatizada ni sustituyen las instrucciones específicas de cada herramienta.
+
 
 ## 10. Referencias
 
