@@ -1,0 +1,19 @@
+version: 2
+sources:
+  - name: olist_raw
+    database: airbyte_curso
+    schema: main
+    description: Tablas Olist sincronizadas desde MySQL mediante Airbyte.
+    tables:
+      - name: olist_category_translation
+        description: Datos de category_translation procedentes de Olist.
+      - name: olist_customers
+        description: Datos de customers procedentes de Olist.
+      - name: olist_order_items
+        description: Datos de order_items procedentes de Olist.
+      - name: olist_order_payments
+        description: Datos de order_payments procedentes de Olist.
+      - name: olist_orders
+        description: Datos de orders procedentes de Olist.
+      - name: olist_products
+        description: Datos de products procedentes de Olist.

@@ -1,0 +1,14 @@
+name: olist_clase7
+version: '1.0.0'
+config-version: 2
+profile: olist_clase7
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  olist_clase7:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

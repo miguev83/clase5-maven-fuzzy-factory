@@ -1,0 +1,12 @@
+olist_clase7:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "md:airbyte_curso"
+      schema: clase7_olist
+      threads: 1
+      extensions:
+        - motherduck
+      settings:
+        motherduck_token: "{{ env_var('MOTHERDUCK_TOKEN') }}"
