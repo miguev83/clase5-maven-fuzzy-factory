@@ -3,7 +3,7 @@
 **Facultad:** Facultad Politécnica, Universidad Nacional de Asunción
 **Programa:** Maestría en Inteligencia Artificial y Análisis de Datos
 **Asignatura:** Introducción a la Integración de Datos C26 G1
-**Profesor:** M. Sc. Rodrigo Parra
+**Profesor:** Prof. Rodrigo Parra M.Sc.
 **Autor:** Miguel Ángel Vera
 **Estado:** informe final con alcance de verificación indicado.
 

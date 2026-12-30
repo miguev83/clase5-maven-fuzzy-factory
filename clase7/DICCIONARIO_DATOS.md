@@ -3,7 +3,7 @@
 **Facultad:** Facultad Politécnica, Universidad Nacional de Asunción<br />
 **Programa:** Maestría en Inteligencia Artificial y Análisis de Datos<br />
 **Asignatura:** Introducción a la Integración de Datos C26 G1<br />
-**Profesor:** M. Sc. Rodrigo Parra<br />
+**Profesor:** Prof. Rodrigo Parra M.Sc.<br />
 **Estudiante:** Miguel Ángel Vera
 
 Este diccionario resume las seis entidades de la carga y su uso analítico. La ubicación observada en MotherDuck es `airbyte_curso.main`; los tipos concretos pueden variar según el motor y las conversiones de la integración. Los nombres conservan la grafía de origen.
