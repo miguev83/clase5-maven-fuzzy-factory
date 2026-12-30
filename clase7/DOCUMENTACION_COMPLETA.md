@@ -7,7 +7,11 @@
 **Estudiante:** Miguel Ángel Vera<br />
 **Tema de la clase:** Orquestación y visualización
 
-## 1. Objetivo y elección del conjunto de datos
+## 1. Consigna, objetivo y elección del conjunto de datos
+
+La captura inicial de la tarea indica la conexión MySQL–MotherDuck, los modelos dbt, el flujo Prefect y un dashboard con al menos cinco visualizaciones y dos filtros. La documentación que sigue muestra las etapas y las pruebas disponibles.
+
+![Consigna original de la Clase 7](evidencias/etapas/00_consigna_clase7.png)
 
 El objetivo fue desarrollar un recorrido de integración de datos, desde una fuente relacional hasta un tablero de indicadores, incorporando transformaciones, pruebas y orquestación. Se eligió [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) porque relaciona pedidos, clientes, productos, artículos y pagos, y permite formular preguntas de negocio: ¿en qué regiones se compra más?, ¿cómo cambian los pedidos en el tiempo? y ¿qué categorías acumulan más valor?
 
@@ -51,15 +55,31 @@ Se configuró la fuente `MySQL_Olist_Clase7`, con conectividad al MySQL del equi
 
 ![Configuración de la fuente MySQL](evidencias/etapas/02_fuente_mysql.png)
 
-![Selección de tablas y modo de carga](evidencias/etapas/03_tablas_modo_carga.png)
+La selección inicial muestra las seis tablas detectadas. En un paso intermedio apareció la advertencia de cursor faltante para el modo incremental; posteriormente se eligió Full Refresh | Overwrite para la carga registrada.
+
+![Selección inicial de las tablas](evidencias/etapas/03a_seleccion_inicial_tablas.png)
+
+![Advertencia de cursor en la configuración inicial](evidencias/etapas/03b_configuracion_inicial_cursor.png)
+
+![Selección de tablas y modo de carga final](evidencias/etapas/03_tablas_modo_carga.png)
 
 ![Configuración de la conexión de Airbyte](evidencias/etapas/04_configuracion_conexion.png)
 
 Aunque se planteó un espacio de nombres personalizado, la ubicación comprobada de los datos cargados fue `airbyte_curso.main.olist_*`. Se adaptó dbt a esa ubicación. Las capturas registran la sincronización y una consulta de conteos en MotherDuck; los conteos coincidieron con los de origen.
 
+Antes de la primera ejecución, los seis flujos aparecían pendientes:
+
+![Flujos pendientes antes de la sincronización](evidencias/etapas/04a_flujos_pendientes.png)
+
+Luego de la ejecución se observaron sincronizados:
+
 ![Sincronización de Airbyte](evidencias/etapas/05_airbyte_sincronizado.png)
 
 ![Verificación de los conteos en MotherDuck](evidencias/etapas/06_conteos_motherduck.png)
+
+También se revisaron los nombres y tipos de columnas cargadas, como base para el modelado:
+
+![Consulta de columnas en MotherDuck](evidencias/etapas/06a_revision_columnas.png)
 
 ## 5. Transformación, modelo y pruebas con dbt
 
@@ -106,6 +126,12 @@ La base `Ecommerce DWH` expone el esquema `clase7_olist_marts` y sus dos modelos
 
 En el análisis regional de varias series se representan medidas con unidades y escalas diferentes; conviene consultar sus etiquetas y, si se requiere una comparación más clara, separar los indicadores. «Estado del cliente» significa la unidad federativa de Brasil (por ejemplo, BA), mientras que «estado del pedido» describe su situación de procesamiento o entrega.
 
+Para construir la serie temporal se seleccionó Fct Orders y se agrupó el recuento por mes de compra:
+
+![Editor de la pregunta sobre pedidos](evidencias/etapas/11a_pregunta_pedidos.png)
+
+![Evolución mensual de pedidos](evidencias/etapas/11b_evolucion_mensual.png)
+
 ![Parte superior del dashboard](evidencias/etapas/12_dashboard_superior.png)
 
 ![Otras visualizaciones del dashboard](evidencias/etapas/13_dashboard_inferior.png)
@@ -114,7 +140,13 @@ Las capturas también muestran `Product breakdown` y `Customer survey responses`
 
 ## 8. Pruebas del dashboard y alcance
 
-Se configuraron filtros de fecha de compra y estado del cliente. La consulta de pedidos por región clasifica cada estado brasileño mediante `CASE` y cuenta pedidos. Con el filtro **BA** y sin fecha, la tarjeta mostró **3.380** pedidos en Nordeste. Con BA y el intervalo **1 al 30 de noviembre de 2017**, mostró **250**, también en Nordeste. El 100 % corresponde a la selección de BA y no a todos los pedidos de Brasil.
+Se configuraron filtros de fecha de compra y estado del cliente. Las siguientes capturas muestran la selección del campo de fecha y la configuración del filtro de estado en el dashboard:
+
+![Vinculación del filtro de fecha](evidencias/etapas/13a_filtro_fecha_configuracion.png)
+
+![Configuración del filtro de estado del cliente](evidencias/etapas/13b_filtro_estado_configuracion.png)
+
+La consulta de pedidos por región clasifica cada estado brasileño mediante `CASE` y cuenta pedidos. Con el filtro **BA** y sin fecha, la tarjeta mostró **3.380** pedidos en Nordeste. Con BA y el intervalo **1 al 30 de noviembre de 2017**, mostró **250**, también en Nordeste. El 100 % corresponde a la selección de BA y no a todos los pedidos de Brasil.
 
 ![Resultado para el estado BA sin fecha](evidencias/etapas/14_filtro_estado.png)
 
