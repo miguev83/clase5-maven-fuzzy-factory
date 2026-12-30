@@ -1,52 +1,56 @@
 # Clase 7 — Integración y orquestación de datos de comercio electrónico
 
 **Autor:** Miguel Ángel Vera
-**Estado:** avance documentado. La validación del dashboard y los filtros está pendiente.
+**Estado:** informe final con alcance de verificación indicado.
 
 ## Resumen
 
-Se implementó una canalización de datos de Olist que integra MySQL, Airbyte, MotherDuck, dbt, Prefect y Metabase. Este trabajo continúa la arquitectura y las pruebas realizadas en las clases 5 y 6 con Maven Fuzzy Factory. La clase 7 emplea el conjunto de datos Olist, de comercio electrónico brasileño [1]. Se verificó una sincronización de seis tablas con 448.440 registros y una ejecución coordinada de Airbyte y dbt en Prefect. El dashboard está en construcción.
+Se integró el conjunto brasileño de comercio electrónico Olist con MySQL, Airbyte, MotherDuck, dbt, Prefect y Metabase [1]. El proyecto continúa las prácticas de modelado y calidad de las clases 5 y 6. Se comprobaron seis tablas sincronizadas, 448.440 registros, ocho modelos dbt y 14 pruebas. Prefect completó la sincronización y dbt build. El dashboard reúne cinco preguntas de Olist y dos filtros; se verificó su aplicación combinada en una de las tarjetas.
 
 ## I. Introducción y objetivo
 
-Las clases 5 y 6 produjeron modelos dbt, documentación y pruebas para Maven Fuzzy Factory. Esta etapa aplica la misma secuencia de extracción, carga, transformación y validación a un conjunto distinto, incorporando orquestación y visualización. El objetivo es construir una solución reproducible y mostrar evidencia verificable de cada etapa.
+En las clases 5 y 6 se construyeron modelos y pruebas dbt para Maven Fuzzy Factory. Esta tarea aplica los conceptos a Olist, con una secuencia ELT y orquestación. Se eligió Olist por sus datos de pedidos, clientes, artículos, productos y pagos, adecuados para el modelado relacional y el análisis del comercio electrónico. Los datos son históricos y su cobertura no representa ventas actuales [1].
 
-## II. Fuente y arquitectura
+## II. Extracción y carga
 
-Se usaron seis archivos de Olist para pedidos, clientes, artículos, pagos, productos y traducción de categorías [1]. Los datos se importaron a MySQL 8.4 en Docker. Airbyte sincronizó las tablas con MotherDuck. El destino observado fue airbyte_curso.main, con nombres que comienzan por olist_. Aunque se configuró un espacio de nombres personalizado en Airbyte, las tablas se verificaron en main. Las transformaciones se materializaron en clase7_olist_staging y clase7_olist_marts.
+Se cargaron seis CSV en una base MySQL 8.4 aislada en Docker. Airbyte sincronizó los flujos a MotherDuck. La consulta de verificación situó las tablas en airbyte_curso.main, aunque se había solicitado un espacio de nombres personalizado. Los modelos dbt utilizan la ubicación observada. El sistema anterior de Maven continúa siendo una práctica separada.
 
-Los conteos de origen y destino coincidieron: 99.441 pedidos, 99.441 clientes, 112.650 artículos, 103.886 pagos, 32.951 productos y 71 traducciones. Son 448.440 registros en total. Los datos son históricos y no deben presentarse como ventas actuales.
+Los conteos coincidieron en MySQL y MotherDuck: 99.441 pedidos, 99.441 clientes, 112.650 artículos, 103.886 pagos, 32.951 productos y 71 traducciones de categorías. La suma es 448.440 filas. La sincronización se configuró con Full Refresh y Overwrite, por lo que vuelve a cargar las tablas de destino seleccionadas.
 
-## III. Modelado y calidad
+## III. Transformación y calidad
 
-El proyecto dbt contiene seis modelos staging y dos marts. fct_orders tiene una fila por pedido, y fct_order_items una fila por artículo. Para evitar multiplicar importes, los artículos y pagos se agregan por pedido antes de unirse a fct_orders. Las pruebas de dbt incluyen unicidad, valores no nulos y dos pruebas singulares sobre artículos y valores no negativos [2].
+Se construyeron seis modelos staging y dos marts en clase7_olist_staging y clase7_olist_marts. fct_orders conserva una fila por pedido y fct_order_items una fila por artículo. Para evitar duplicar importes, los pagos y artículos se agregan por pedido antes de unirse en fct_orders.
 
-El comando dbt build terminó con PASS=22, WARN=0 y ERROR=0. Se ejecutaron seis vistas, dos tablas y 14 pruebas. La documentación y el gráfico de linaje se generaron con dbt Docs. Esta evidencia corresponde al momento de ejecución indicado, no garantiza resultados futuros.
+dbt build terminó con PASS=22, WARN=0 y ERROR=0. El total comprende seis vistas, dos tablas y 14 pruebas. Se probaron unicidad, valores no nulos, importes no negativos y unicidad de artículos por pedido. dbt Docs generó el catálogo y el gráfico de linaje [2]. La consigna cita main_staging y main_marts; aquí se usaron esquemas separados con nombres de clase 7.
 
-## IV. Orquestación y visualización
+## IV. Orquestación y dashboard
 
-El flujo de Prefect inicia la sincronización de Airbyte, espera a que finalice y ejecuta dbt build [3]. La ejecución sincere-vulture finalizó en estado Completed, con dos tareas completadas. El trabajo Airbyte 49 terminó correctamente y dbt volvió a registrar PASS=22. Al cerrar el proceso se observó un ConnectionResetError en Windows, después del estado Completed. Es recomendable comprobar si vuelve a ocurrir.
+Prefect coordinó la sincronización de Airbyte y, al recibir el estado exitoso, ejecutó dbt build [3]. La ejecución sincere-vulture terminó en Completed con dos tareas. El trabajo de Airbyte 49 concluyó correctamente y dbt volvió a registrar PASS=22. Al finalizar apareció un ConnectionResetError de Windows después del estado Completed, cuya recurrencia no se ha comprobado.
 
-En Metabase se inició un dashboard con pedidos mensuales, pedidos por región y una pregunta de análisis regional. El Sudeste representa 68,65 % de los 99.441 pedidos en la visualización observada. La vista regional incluye todos los estados de pedido. Los pagos pueden incluir flete. El dataset finaliza en 2018 y los extremos de la serie deben interpretarse con cautela [1]. Algunas tarjetas visibles parecen corresponder a datos de ejemplo y deben verificarse antes de la entrega.
+En Metabase se muestran pedidos por mes, región, estado del pedido, valor de artículos por categoría y un análisis regional de pedidos y entregas [4]. Se configuraron filtros de fecha de compra y estado del cliente. En la tarjeta de región se verificó BA y noviembre de 2017 con 250 pedidos en Nordeste, frente a 3.380 pedidos con BA sin fecha. No se comprobó que todas las tarjetas respondan a ambos filtros. Las capturas anteriores aún muestran dos preguntas de ejemplo; su retirada del dashboard final queda por verificar.
 
-**Pendiente de verificación:** confirmar cinco visualizaciones de Olist y dos filtros conectados y funcionales, sustituir o retirar las tarjetas ajenas al caso y capturar el dashboard final. Las pantallas localhost solo pueden verse en el equipo local. El profesor puede revisar el código, el informe y las capturas del repositorio.
+## V. Interpretación y conclusiones
 
-## V. Conclusiones
-
-La sincronización, los modelos y la ejecución coordinada se comprobaron con evidencias. Los conteos en MySQL y MotherDuck coinciden y las 14 pruebas de dbt pasaron. La entrega requiere completar y verificar la capa de visualización antes de afirmar que se cumple toda la consigna.
+La ejecución confirma el recorrido desde MySQL hasta MotherDuck y la transformación posterior. Las pruebas aprobadas respaldan las comprobaciones implementadas, sin garantizar todas las propiedades de calidad. Los totales de pago pueden incluir flete y el recuento de pedidos incluye todos sus estados. No debe inferirse causalidad ni presentar datos históricos como actuales. Los modelos, capturas y resultados son consultables en el repositorio. Prefect y Metabase son locales y sus direcciones localhost no están disponibles para el profesor.
 
 ## Evidencias
 
 - [Airbyte y seis flujos sincronizados](evidencias/airbyte.png)
 - [Resultado dbt build](evidencias/dbt_build.png)
 - [Gráfico de linaje dbt](evidencias/dag_dbt.png)
-- [Flujo de Prefect completado](evidencias/prefect.png)
-- [Dashboard en construcción](evidencias/dashboard_avance.png)
+- [Flujo Prefect completado](evidencias/prefect.png)
+- [Parte superior del dashboard](evidencias/dashboard_superior.png)
+- [Visualizaciones de Olist y tarjetas de ejemplo](evidencias/dashboard_visualizaciones.png)
+- [Prueba conjunta de filtros para BA y noviembre de 2017](evidencias/dashboard_filtros.png)
 
 ## Referencias
 
 [1] Olist, “Brazilian E-Commerce Public Dataset,” Kaggle. https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
+
 [2] dbt Labs, “Add data tests to your DAG.” https://docs.getdbt.com/docs/build/data-tests
+
 [3] Prefect, “Flows.” https://www.prefect.io/docs/v3/concepts/flows
+
 [4] Metabase, “Introduction to dashboards.” https://www.metabase.com/docs/latest/dashboards/introduction
+
 [5] Airbyte, “MotherDuck destination connector.” https://docs.airbyte.com/integrations/destinations/motherduck
