@@ -8,7 +8,7 @@
 
 ## Entregas
 
-- **Clase 7 — Olist:** [presentación de la entrega](README_CLASE7.md) · [documentación completa con capturas](clase7/DOCUMENTACION_COMPLETA.md) · [diccionario de datos](clase7/DICCIONARIO_DATOS.md) · [informe ampliado con capturas](clase7/Informe_ampliado_Clase7_Olist.pdf) · [informe breve en PDF](clase7/Informe_IEEE_Clase_7_Olist.pdf).
+- **Clase 7 — Olist:** [presentación de la entrega](README_CLASE7.md) · [documentación completa con capturas](clase7/DOCUMENTACION_COMPLETA.md) · [diccionario de datos](clase7/DICCIONARIO_DATOS.md) · [informe final de cuatro páginas](clase7/Informe_final_Clase7_4_paginas.pdf) · [documentación ampliada en PDF](clase7/Informe_ampliado_Clase7_Olist.pdf) · [informe breve en PDF](clase7/Informe_IEEE_Clase_7_Olist.pdf).
 - [Clase 5 — Maven Fuzzy Factory](README_CLASE5.md).
 - [Clase 6 — Maven Fuzzy Factory](README_CLASE6.md).
 

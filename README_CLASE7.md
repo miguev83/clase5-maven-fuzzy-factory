@@ -13,7 +13,7 @@ Este proyecto integra datos históricos de comercio electrónico brasileño, des
 
 1. [Documentación completa: desarrollo y capturas paso a paso](clase7/DOCUMENTACION_COMPLETA.md).
 2. [Diccionario de datos y relaciones](clase7/DICCIONARIO_DATOS.md).
-3. [Informe ampliado en PDF](clase7/Informe_ampliado_Clase7_Olist.pdf), [informe breve en PDF](clase7/Informe_IEEE_Clase_7_Olist.pdf) y [versión Markdown del informe breve](clase7/INFORME_CLASE7.md).
+3. [Informe final de cuatro páginas](clase7/Informe_final_Clase7_4_paginas.pdf), [documentación ampliada en PDF](clase7/Informe_ampliado_Clase7_Olist.pdf), [informe breve en PDF](clase7/Informe_IEEE_Clase_7_Olist.pdf) y [versión Markdown del informe breve](clase7/INFORME_CLASE7.md).
 4. [Guion para la presentación en video](clase7/GUION_VIDEO_CLASE7.md).
 5. [Proyecto dbt](clase7/dbt_olist/), [flujo de Prefect](clase7/prefect_olist.py) y [scripts MySQL](clase7/mysql/).
 
