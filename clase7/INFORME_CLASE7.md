@@ -1,5 +1,9 @@
 # Clase 7 — Integración y orquestación de datos de comercio electrónico
 
+**Facultad:** Facultad Politécnica, Universidad Nacional de Asunción
+**Programa:** Maestría en Inteligencia Artificial y Análisis de Datos
+**Asignatura:** Introducción a la Integración de Datos C26 G1
+**Profesor:** M. Sc. Rodrigo Parra
 **Autor:** Miguel Ángel Vera
 **Estado:** informe final con alcance de verificación indicado.
 

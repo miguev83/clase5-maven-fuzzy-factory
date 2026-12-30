@@ -1,14 +1,34 @@
-# Clase 7 — Integración y orquestación con Olist
+# Clase 7 — Integración, orquestación y visualización de datos de Olist
 
-Esta entrega continúa las clases [5](README_CLASE5.md) y [6](README_CLASE6.md) con un conjunto de comercio electrónico distinto.
+**Facultad:** Facultad Politécnica, Universidad Nacional de Asunción<br />
+**Programa:** Maestría en Inteligencia Artificial y Análisis de Datos<br />
+**Asignatura:** Introducción a la Integración de Datos C26 G1<br />
+**Profesor:** M. Sc. Rodrigo Parra<br />
+**Estudiante:** Miguel Ángel Vera<br />
+**Tema:** Orquestación y visualización: del dato crudo al dashboard
 
-- [Informe IEEE en PDF](clase7/Informe_IEEE_Clase_7_Olist.pdf)
-- [Informe en Markdown y evidencias](clase7/INFORME_CLASE7.md)
-- [Guion para la presentación en video](clase7/GUION_VIDEO_CLASE7.md)
-- [Proyecto dbt](clase7/dbt_olist/)
-- [Flujo de Prefect](clase7/prefect_olist.py)
-- [Scripts de carga y validación MySQL](clase7/mysql/)
+Este proyecto integra datos históricos de comercio electrónico brasileño, desde archivos CSV hasta un tablero de análisis. Utiliza MySQL, Airbyte, MotherDuck, dbt, Prefect y Metabase. La entrega está documentada para que pueda revisarse sin acceder a las aplicaciones instaladas en el equipo del estudiante.
 
-Prefect terminó en estado Completed y dbt build registró PASS=22, con ocho modelos y 14 pruebas. Se muestran cinco visualizaciones de Olist y dos filtros. La prueba conjunta para BA y noviembre de 2017 se verificó en la tarjeta de región. La conexión de ambos filtros a todas las tarjetas y la retirada de las tarjetas de ejemplo no se verificaron en las capturas disponibles.
+## Guía de lectura
 
-Las capturas son evidencias estáticas. Prefect, Metabase y dbt Docs funcionan localmente y sus direcciones localhost no son accesibles desde otro equipo. El proyecto usa los esquemas clase7_olist_staging y clase7_olist_marts.
+1. [Documentación completa: desarrollo y capturas paso a paso](clase7/DOCUMENTACION_COMPLETA.md).
+2. [Diccionario de datos y relaciones](clase7/DICCIONARIO_DATOS.md).
+3. [Informe final en PDF](clase7/Informe_IEEE_Clase_7_Olist.pdf) y [versión Markdown](clase7/INFORME_CLASE7.md).
+4. [Guion para la presentación en video](clase7/GUION_VIDEO_CLASE7.md).
+5. [Proyecto dbt](clase7/dbt_olist/), [flujo de Prefect](clase7/prefect_olist.py) y [scripts MySQL](clase7/mysql/).
+
+## Recorrido de los datos
+
+CSV Olist → MySQL en Docker → Airbyte → MotherDuck → dbt → Metabase. Prefect coordina Airbyte y dbt.
+
+Se seleccionaron seis tablas del conjunto Olist, con **448.440 registros** en total. El resultado de dbt build fue **PASS=22**: seis vistas, dos tablas y 14 pruebas. Prefect registró una ejecución completada. El dashboard contiene cinco visualizaciones de Olist y filtros de fecha y estado del cliente; su combinación se comprobó en la tarjeta de pedidos por región.
+
+![Prueba de los filtros en el dashboard](clase7/evidencias/etapas/15_filtros_combinados.png)
+
+La imagen muestra 250 pedidos de Bahía (BA) para noviembre de 2017, correspondientes a la región Nordeste. Las pruebas y sus límites se explican en la [documentación completa](clase7/DOCUMENTACION_COMPLETA.md#8-pruebas-del-dashboard-y-alcance).
+
+## Sobre la revisión
+
+Los archivos y capturas del repositorio constituyen la evidencia de la entrega. Las direcciones localhost utilizadas durante el desarrollo corresponden al equipo del estudiante y no son necesarias para que el profesor revise esta documentación. Los datos son históricos; los resultados describen ese conjunto, no ventas actuales.
+
+Esta clase continúa los trabajos de [Clase 5](README_CLASE5.md) y [Clase 6](README_CLASE6.md), que utilizaron Maven Fuzzy Factory; la Clase 7 utiliza un conjunto diferente, [Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
